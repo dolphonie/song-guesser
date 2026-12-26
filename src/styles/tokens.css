@@ -1,0 +1,72 @@
+:root {
+  /* Bright Studio Card Deck palette */
+  --bg-canvas: #f6f3ec;
+  --bg-canvas-deep: #ede8dc;
+  --surface-card: #ffffff;
+  --surface-subtle: #f2eee5;
+  --surface-hover: #ebe5d8;
+
+  /* Crisp charcoal ink hierarchy */
+  --ink-primary: #16161a;
+  --ink-secondary: #4a4a55;
+  --ink-muted: #71717e;
+  --ink-inverse: #ffffff;
+
+  /* Tactile paper hairline borders & shadows */
+  --border-subtle: rgba(22, 22, 26, 0.1);
+  --border-strong: rgba(22, 22, 26, 0.18);
+  --border-focus: #214ed8;
+
+  --shadow-sm: 0 1px 2px rgba(22, 22, 26, 0.05), 0 1px 1px rgba(22, 22, 26, 0.03);
+  --shadow-md: 0 6px 20px rgba(22, 22, 26, 0.07), 0 2px 6px rgba(22, 22, 26, 0.04);
+  --shadow-card: 0 18px 42px rgba(22, 22, 26, 0.1), 0 4px 12px rgba(22, 22, 26, 0.05);
+  --shadow-lift: 0 12px 28px rgba(22, 22, 26, 0.11), 0 3px 8px rgba(22, 22, 26, 0.05);
+
+  /* Semantic studio print inks */
+  --emerald: #0b8a5e;
+  --emerald-hover: #086e4a;
+  --emerald-soft: #e6f6ef;
+  --emerald-border: rgba(11, 138, 94, 0.28);
+
+  --coral: #d9462b;
+  --coral-hover: #b8351d;
+  --coral-soft: #fdece8;
+  --coral-border: rgba(217, 70, 43, 0.28);
+
+  --cobalt: #214ed8;
+  --cobalt-hover: #183cb0;
+  --cobalt-soft: #eaf0fe;
+  --cobalt-border: rgba(33, 78, 216, 0.28);
+
+  --ochre: #c47600;
+  --ochre-soft: #fef5e0;
+  --ochre-border: rgba(196, 118, 0, 0.3);
+
+  /* Pack accent palette */
+  --accent-coral: #d9462b;
+  --accent-cobalt: #214ed8;
+  --accent-emerald: #0b8a5e;
+  --accent-ochre: #d18400;
+  --accent-berry: #b82e6b;
+  --accent-teal: #0b7d82;
+  --accent-crimson: #b62831;
+  --accent-slate: #3d4656;
+  --accent-violet: #6d38c4;
+  --accent-olive: #5e7a1f;
+
+  /* Typography */
+  --font-display: "Bricolage Grotesque Variable", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii & Spacing */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
