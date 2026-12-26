@@ -134,13 +134,21 @@ export function loadSavedPacks(kind: "custom" | "spotify"): SongPack[] {
 }
 
 export function savePacks(kind: "custom" | "spotify", packs: SongPack[]): void {
+  const key = kind === "custom" ? STORAGE_KEYS.customPacks : STORAGE_KEYS.spotifyPacks;
+  // Omit redundant per-song packName when persisting large imported playlists
+  const compact = packs.map((pack) => ({
+    ...pack,
+    songs: pack.songs.map(({ packName: _omit, ...rest }) => rest),
+  }));
   try {
-    const key = kind === "custom" ? STORAGE_KEYS.customPacks : STORAGE_KEYS.spotifyPacks;
-    localStorage.setItem(key, JSON.stringify(packs));
+    localStorage.setItem(key, JSON.stringify(compact));
   } catch {
-    // Ignore storage quota issues
+    // If a massive playlist exceeds localStorage quota, keep existing persisted list intact
+    // while keeping the full playlist live in memory for the current session.
   }
 }
+
+export const MAX_TEAMS = 10;
 
 export const TEAM_ACCENTS: PackAccent[] = [
   "cobalt",
@@ -149,11 +157,15 @@ export const TEAM_ACCENTS: PackAccent[] = [
   "ochre",
   "berry",
   "teal",
+  "crimson",
+  "slate",
+  "violet",
+  "olive",
 ];
 
 export const DEFAULT_TEAMS: Team[] = [
-  { id: "team-1", name: "Team Vinyl", score: 0, roundsPlayed: 0, color: "cobalt" },
-  { id: "team-2", name: "Team Encore", score: 0, roundsPlayed: 0, color: "coral" },
+  { id: "team-1", name: "Player 1", score: 0, roundsPlayed: 0, color: "cobalt" },
+  { id: "team-2", name: "Player 2", score: 0, roundsPlayed: 0, color: "coral" },
 ];
 
 export function loadSavedTeams(): Team[] {
@@ -162,7 +174,7 @@ export function loadSavedTeams(): Team[] {
     if (!raw) return DEFAULT_TEAMS;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length >= 2) {
-      return parsed as Team[];
+      return (parsed as Team[]).slice(0, MAX_TEAMS);
     }
     return DEFAULT_TEAMS;
   } catch {

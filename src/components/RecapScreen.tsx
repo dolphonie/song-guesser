@@ -156,12 +156,12 @@ export function RecapScreen({
             </section>
 
             {mode === "teams" && (
-              <section className="standings-card" aria-label="Team standings">
+              <section className="standings-card" aria-label="Players and teams standings">
                 <h2 style={{ fontSize: "1.15rem", fontWeight: 800 }}>
-                  Party Standings
+                  Scoreboard ({teams.length})
                 </h2>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {sortedTeams.map((team) => {
+                <div className="standings-list">
+                  {sortedTeams.map((team, idx) => {
                     const isLeader = topScore > 0 && team.score === topScore;
                     return (
                       <div
@@ -169,12 +169,22 @@ export function RecapScreen({
                         data-accent={team.color}
                         className={`standing-row ${isLeader ? "is-leader" : ""}`}
                       >
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
+                          <span className="standing-rank">#{idx + 1}</span>
                           <span className="team-dot" />
-                          <span style={{ fontWeight: 800 }}>{team.name}</span>
-                          {isLeader && <Crown size={15} color="#c47600" />}
+                          <span
+                            style={{
+                              fontWeight: 800,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {team.name}
+                          </span>
+                          {isLeader && <Crown size={15} color="#c47600" style={{ flexShrink: 0 }} />}
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
                           <span className="helper-note">
                             {team.roundsPlayed}{" "}
                             {team.roundsPlayed === 1 ? "rd" : "rds"}

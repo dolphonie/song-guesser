@@ -51,6 +51,8 @@
   --accent-teal: #0b7d82;
   --accent-crimson: #b62831;
   --accent-slate: #3d4656;
+  --accent-violet: #6d38c4;
+  --accent-olive: #5e7a1f;
 
   /* Typography */
   --font-display: "Bricolage Grotesque Variable", system-ui, -apple-system, sans-serif;

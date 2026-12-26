@@ -12,6 +12,7 @@ import {
   DEFAULT_TEAMS,
   loadSavedPacks,
   loadSavedTeams,
+  MAX_TEAMS,
   savePacks,
   saveTeams,
   shuffleSongs,
@@ -138,24 +139,24 @@ export function App() {
 
   const addTeam = useCallback(() => {
     setTeams((prev) => {
-      if (prev.length >= 6) return prev;
-      const idx = prev.length;
-      const defaultNames = [
-        "Team Vinyl",
-        "Team Encore",
-        "Team Chorus",
-        "Team Tempo",
-        "Team Harmony",
-        "Team Remix",
-      ];
+      if (prev.length >= MAX_TEAMS) return prev;
+      const existingNames = new Set(prev.map((t) => t.name.trim().toLowerCase()));
+      let nextNum = prev.length + 1;
+      while (existingNames.has(`player ${nextNum}`)) {
+        nextNum += 1;
+      }
+      const usedColors = new Set(prev.map((t) => t.color));
+      const nextColor =
+        TEAM_ACCENTS.find((c) => !usedColors.has(c)) ??
+        TEAM_ACCENTS[prev.length % TEAM_ACCENTS.length];
       return [
         ...prev,
         {
-          id: `team-${Date.now()}`,
-          name: defaultNames[idx] ?? `Team ${idx + 1}`,
+          id: `team-${Date.now()}-${prev.length}`,
+          name: `Player ${nextNum}`,
           score: 0,
           roundsPlayed: 0,
-          color: TEAM_ACCENTS[idx % TEAM_ACCENTS.length],
+          color: nextColor,
         },
       ];
     });

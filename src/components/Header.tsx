@@ -60,7 +60,7 @@ export function Header({
               aria-pressed={mode === "teams"}
             >
               <Users size={15} />
-              Party Teams
+              Players / Teams
             </button>
           </div>
 

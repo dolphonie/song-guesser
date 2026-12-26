@@ -12,11 +12,11 @@ A bright, high-legibility living-room party game where everyone sings the song o
   - **Blind Mouse Safe-Lock:** When enabled, clicks anywhere on screen map directly to Got It / Skip so a blindfolded player can't accidentally click Pause or UI chrome. Includes a 280ms anti-double-click guard and a hold-to-pause / `Esc` escape hatch.
   - **Pre-round Soundcheck & Privacy Pause:** Test mouse chimes on the Lobby or Ready screen before dealing cards, and pause anytime to hide the active song behind a privacy curtain.
 - **Song Sources**
-  - **8 Curated Party Packs (200 songs):** 2000s Pop & Throwbacks, 2010s Bangers, Karaoke Hall of Fame, 90s Nostalgia, Disney & Broadway, Hip-Hop & R&B Essentials, Classic Rock & Legends, and 2020s Pop & Viral Hits — mixable into custom decks, with optional **Singer Melody Hints**.
-  - **Public Spotify Playlist / Album Import:** Paste any public Spotify playlist or album URL (no Spotify API credentials or login required; parsed via a Cloudflare Pages Function at `/api/spotify-playlist`).
+  - **8 Curated Party Packs (800 unique songs — 100 per pack):** 2000s Pop & Throwbacks, 2010s Bangers, Karaoke Hall of Fame, 90s Nostalgia, Disney & Broadway, Hip-Hop & R&B Essentials, Classic Rock & Legends, and 2020s Pop & Viral Hits — mixable into custom decks, with optional **Singer Melody Hints**.
+  - **Unlimited Public Spotify Playlist / Album Import:** Paste any public Spotify playlist or album URL (no Spotify API credentials or login required; paginated at 500 tracks/page via a Cloudflare Pages Function at `/api/spotify-playlist`).
   - **Custom Song Lists:** Paste `Song - Artist` lines or upload `.txt`/`.csv` files, saved in `localStorage`.
-- **Quick Play & Party Teams**
-  - Customizable round timers (`1:00`, `1:30`, `2:00`, `3:00`), optional multi-team scoreboard with rotating turns, and an editable end-of-round song recap to fix misclicks or award buzzer-beaters.
+- **Quick Play & Players / Teams**
+  - Customizable round timers (`1:00`, `1:30`, `2:00`, `3:00`), optional rotating scoreboard for **up to 10 players or teams**, and an editable end-of-round song recap to fix misclicks or award buzzer-beaters.
 
 ## Tech Stack
 

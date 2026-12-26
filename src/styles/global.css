@@ -346,6 +346,12 @@ p {
 [data-accent="slate"] {
   --pack-accent: var(--accent-slate);
 }
+[data-accent="violet"] {
+  --pack-accent: var(--accent-violet);
+}
+[data-accent="olive"] {
+  --pack-accent: var(--accent-olive);
+}
 
 .spin {
   animation: spin-rotate 900ms linear infinite;

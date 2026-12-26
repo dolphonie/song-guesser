@@ -17,7 +17,9 @@ export type PackAccent =
   | "berry"
   | "teal"
   | "crimson"
-  | "slate";
+  | "slate"
+  | "violet"
+  | "olive";
 
 export interface SongPack {
   id: string;

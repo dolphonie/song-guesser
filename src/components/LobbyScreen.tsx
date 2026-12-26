@@ -16,8 +16,8 @@ import {
 import { useRef, useState } from "react";
 import { CURATED_PACKS, EXAMPLE_SPOTIFY_PLAYLISTS } from "../data/packs";
 import { studioAudio } from "../lib/audio";
-import { formatTime, parseCustomSongList } from "../lib/deck";
-import type { GameSettings, PackAccent, SongPack, Team } from "../types/game";
+import { formatTime, MAX_TEAMS, parseCustomSongList } from "../lib/deck";
+import type { GameSettings, PackAccent, Song, SongPack, Team } from "../types/game";
 
 interface LobbyScreenProps {
   selectedPackIds: string[];
@@ -73,6 +73,7 @@ export function LobbyScreen({
   // Spotify import state
   const [spotifyInput, setSpotifyInput] = useState("");
   const [spotifyLoading, setSpotifyLoading] = useState(false);
+  const [spotifyProgress, setSpotifyProgress] = useState<string | null>(null);
   const [spotifyError, setSpotifyError] = useState<string | null>(null);
   const [spotifySuccess, setSpotifySuccess] = useState<string | null>(null);
 
@@ -116,60 +117,116 @@ export function LobbyScreen({
     }
 
     setSpotifyLoading(true);
+    setSpotifyProgress("Connecting to Spotify...");
     setSpotifyError(null);
     setSpotifySuccess(null);
 
     try {
-      const resp = await fetch(
-        `/api/spotify-playlist?url=${encodeURIComponent(rawUrl)}`
-      );
-      const rawBody = await resp.text();
-      let data: {
-        error?: string;
-        id?: string;
-        name?: string;
-        subtitle?: string;
-        coverUrl?: string;
-        truncated?: boolean;
-        tracks?: Array<{ id: string; title: string; artist: string }>;
-      } = {};
-      try {
-        data = JSON.parse(rawBody) as typeof data;
-      } catch {
-        throw new Error(
-          `Spotify import service returned HTTP ${resp.status}. Please check the playlist URL and try again.`
+      let offset = 0;
+      let sessionToken: string | undefined;
+      let playlistId = "";
+      let playlistName = "Spotify Playlist";
+      let playlistSubtitle = "Public Playlist";
+      let coverUrl: string | undefined;
+      let truncated = false;
+
+      const seen = new Set<string>();
+      const collectedSongs: Song[] = [];
+
+      while (true) {
+        const headers: Record<string, string> = {};
+        if (sessionToken) {
+          headers["X-Spotify-Session"] = sessionToken;
+        }
+
+        const resp = await fetch(
+          `/api/spotify-playlist?url=${encodeURIComponent(rawUrl)}&offset=${offset}`,
+          { headers }
         );
+        const rawBody = await resp.text();
+        let data: {
+          error?: string;
+          id?: string;
+          name?: string;
+          subtitle?: string;
+          coverUrl?: string;
+          truncated?: boolean;
+          totalCount?: number;
+          nextOffset?: number | null;
+          sessionToken?: string;
+          tracks?: Array<{ id: string; title: string; artist: string; year?: number }>;
+        } = {};
+        try {
+          data = JSON.parse(rawBody) as typeof data;
+        } catch {
+          throw new Error(
+            `Spotify import service returned HTTP ${resp.status}. Please check the playlist URL and try again.`
+          );
+        }
+
+        if (!resp.ok || !Array.isArray(data.tracks)) {
+          throw new Error(data.error ?? "Couldn't load that Spotify playlist.");
+        }
+
+        if (offset === 0) {
+          playlistId = data.id ?? String(Date.now());
+          playlistName = data.name ?? "Spotify Playlist";
+          playlistSubtitle = data.subtitle ?? "Public Playlist";
+          coverUrl = data.coverUrl;
+          truncated = Boolean(data.truncated);
+        }
+
+        for (const t of data.tracks) {
+          const dedupeKey = `${t.title.toLowerCase()}::${t.artist.toLowerCase()}`;
+          if (seen.has(dedupeKey)) continue;
+          seen.add(dedupeKey);
+          collectedSongs.push({
+            id: t.id,
+            title: t.title,
+            artist: t.artist,
+            year: t.year,
+            packName: playlistName,
+          });
+        }
+
+        const total = data.totalCount ?? collectedSongs.length;
+        if (typeof data.nextOffset === "number" && data.nextOffset > offset) {
+          setSpotifyProgress(
+            `Loading "${playlistName}"... ${Math.min(data.nextOffset, total).toLocaleString()} / ${total.toLocaleString()} songs`
+          );
+          offset = data.nextOffset;
+          if (data.sessionToken) {
+            sessionToken = data.sessionToken;
+          }
+        } else {
+          break;
+        }
       }
 
-      if (!resp.ok || !data.tracks) {
-        throw new Error(data.error ?? "Couldn't load that Spotify playlist.");
+      if (collectedSongs.length === 0) {
+        throw new Error("That Spotify playlist didn't contain any playable songs.");
       }
 
-      const packId = `spotify-${data.id}`;
+      const packId = `spotify-${playlistId}`;
       const accents: PackAccent[] = ["emerald", "cobalt", "coral", "teal", "ochre"];
       const accent = accents[spotifyPacks.length % accents.length];
 
       const newPack: SongPack = {
         id: packId,
-        name: data.name ?? "Spotify Playlist",
-        tagline: `Imported from Spotify · ${data.subtitle ?? "Public Playlist"}`,
+        name: playlistName,
+        tagline: `Imported from Spotify · ${playlistSubtitle}`,
         source: "spotify",
         accent,
-        coverUrl: data.coverUrl,
+        coverUrl,
         spotifyUrl: rawUrl,
-        truncated: data.truncated,
-        songs: data.tracks.map((t) => ({
-          id: t.id,
-          title: t.title,
-          artist: t.artist,
-          packName: data.name ?? "Spotify Playlist",
-        })),
+        truncated,
+        songs: collectedSongs,
       };
 
       onAddSpotifyPack(newPack);
       setSpotifyInput("");
       setSpotifySuccess(
-        `Imported "${newPack.name}" (${newPack.songs.length} songs) and selected it for play.`
+        `Imported "${newPack.name}" (${newPack.songs.length.toLocaleString()} unique songs) and selected it for play.`
       );
     } catch (err) {
       setSpotifyError(
@@ -177,6 +234,7 @@ export function LobbyScreen({
       );
     } finally {
       setSpotifyLoading(false);
+      setSpotifyProgress(null);
     }
   };
 
@@ -334,8 +392,8 @@ export function LobbyScreen({
               <div className="import-box">
                 <p className="helper-note">
                   Paste any <strong>public</strong> Spotify playlist or album link — no
-                  Spotify login required. Imports up to 100 tracks right from the public
-                  playlist page.
+                  Spotify login required. Automatically imports the{" "}
+                  <strong>entire playlist</strong> regardless of size.
                 </p>
 
                 <div className="import-input-row">
@@ -390,6 +448,21 @@ export function LobbyScreen({
                     </button>
                   ))}
                 </div>
+
+                {spotifyLoading && spotifyProgress && (
+                  <div
+                    className="status-banner"
+                    role="status"
+                    style={{
+                      background: "var(--cobalt-soft)",
+                      color: "var(--cobalt-hover)",
+                      border: "1px solid var(--cobalt-border)",
+                    }}
+                  >
+                    <Loader2 size={17} className="spin" style={{ flexShrink: 0, marginTop: 1 }} />
+                    <span>{spotifyProgress}</span>
+                  </div>
+                )}
 
                 {spotifyError && (
                   <div className="status-banner is-error" role="alert">
@@ -682,7 +755,7 @@ export function LobbyScreen({
                     }}
                   >
                     <span className="field-label" style={{ marginBottom: 0 }}>
-                      Party Teams Scoreboard
+                      Players / Teams ({teams.length}/{MAX_TEAMS})
                     </span>
                     <div style={{ display: "flex", gap: 6 }}>
                       {teams.some((t) => t.score > 0 || t.roundsPlayed > 0) && (
@@ -690,19 +763,19 @@ export function LobbyScreen({
                           type="button"
                           className="text-action-btn"
                           onClick={onResetTeams}
-                          title="Reset all team scores"
+                          title="Reset all scores"
                         >
                           <RotateCcw size={13} style={{ verticalAlign: "-2px" }} /> Reset
                         </button>
                       )}
-                      {teams.length < 6 && (
+                      {teams.length < MAX_TEAMS && (
                         <button
                           id="add-team-btn"
                           type="button"
                           className="text-action-btn"
                           onClick={onAddTeam}
                         >
-                          + Add Team
+                          + Add Player
                         </button>
                       )}
                     </div>
@@ -723,7 +796,7 @@ export function LobbyScreen({
                             type="text"
                             className="team-name-input"
                             value={team.name}
-                            aria-label={`Team ${idx + 1} name`}
+                            aria-label={`Player or team ${idx + 1} name`}
                             onClick={(e) => e.stopPropagation()}
                             onChange={(e) => onRenameTeam(team.id, e.target.value)}
                           />
