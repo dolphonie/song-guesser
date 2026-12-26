@@ -1,1 +1,0 @@
-web: gunicorn flaskr.frontend:app --chdir flaskr
